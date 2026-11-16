@@ -30,6 +30,16 @@ export type Inovatie = {
 
 export const INOVATII: Inovatie[] = [
   {
+    id: "2026-11-16-buton-waalaxy-netrimise",
+    data: "2026-11-16",
+    titlu: "Buton Waalaxy pe firmele netrimise",
+    descriere: "În CRM Companii, filtrul „Waalaxy: netrimise” arată acum un buton „Waalaxy” pe fiecare firmă, care deschide oamenii ei pe LinkedIn, plus un link direct către Waalaxy. Merge și pentru firmele care nu au încă niciun contact.",
+    categorie: "Companii și sponsorizări",
+    tip: "imbunatatire",
+    link: "companii",
+    cumFolosesti: "Filtrează „netrimise”, apasă „Waalaxy” pe firmă și importă decidenții găsiți pe LinkedIn în campania ta Waalaxy.",
+  },
+  {
     id: "2026-11-09-tiktok-youtube-surse",
     data: "2026-11-09",
     titlu: "TikTok și YouTube, surse separate în raportul donațiilor",

@@ -27,6 +27,9 @@ import { numereFiltreMemorate } from "./numere-filtre";
 import { PaginaNav } from "./pagina-nav";
 import { getPaginaCompanii, getUltimaLista } from "./queries";
 import { titluAbsolut } from "@/lib/page-titles";
+import { cautaLinkedinPersoane, linkAngajatiLinkedin } from "@/lib/pagini-sociale";
+
+const WAALAXY_APP = "https://app.waalaxy.com/";
 
 export default function CompaniiPage({ params, searchParams }: { params: Promise<{ orgSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
@@ -119,6 +122,23 @@ async function CompaniiContent({
 
       <FilterBar responsabili={responsabili} functiiNr={functiiNr} prioritizare={areBenzi} benziNr={benziNr} caiCalde={caiCalde} numere={numere} esteAdmin={esteAdmin} />
 
+      {filtru.waalaxy === "netrimise" && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-semibold text-[var(--ci-text)]">{ui.waalaxy.titlu}</p>
+            <p className="mt-0.5 text-[12px] text-[var(--ci-text-muted)]">{ui.waalaxy.text}</p>
+          </div>
+          <a
+            href={WAALAXY_APP}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 rounded-[var(--ci-radius-btn)] bg-[var(--ci-primary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90"
+          >
+            {ui.waalaxy.deschide} ↗
+          </a>
+        </Card>
+      )}
+
       <Card padded={false}>
         {lista.rows.length === 0 ? (
           <div className="p-5">
@@ -193,6 +213,18 @@ async function CompaniiContent({
                     </span>
                   )}
                   {c.d177 && c.d177Stadiu && c.d177Stadiu !== "nou" && <Badge tone="indigo" icon={false}>{etichetaStadiuD177(c.d177Stadiu, locale)}</Badge>}
+                  {filtru.waalaxy === "netrimise" && (
+                    <a
+                      href={linkAngajatiLinkedin(c.linkedin) ?? cautaLinkedinPersoane(c.nume)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={ui.waalaxy.titluButon}
+                      aria-label={`${ui.waalaxy.titluButon}: ${c.nume}`}
+                      className="pointer-events-auto rounded-[var(--ci-radius-btn)] border border-[var(--ci-border)] bg-[var(--ci-surface)] px-2.5 py-1 text-[12px] font-semibold text-[var(--ci-primary)] hover:bg-[var(--ci-surface-2)]"
+                    >
+                      {ui.waalaxy.buton} ↗
+                    </a>
+                  )}
                   {c.mec20 && <Badge tone="pink" icon={false}>20%</Badge>}
                   {c.decembrie && <Badge tone="indigo" icon={false}>{COMPANII_DICT[locale].filterBar.decembrie}</Badge>}
                   <span className="ci-tabular ml-2 text-[13px] font-semibold text-[var(--ci-text)]">
