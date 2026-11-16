@@ -27,7 +27,7 @@ import { numereFiltreMemorate } from "./numere-filtre";
 import { PaginaNav } from "./pagina-nav";
 import { getPaginaCompanii, getUltimaLista } from "./queries";
 import { titluAbsolut } from "@/lib/page-titles";
-import { cautaLinkedinPersoane, linkAngajatiLinkedin } from "@/lib/pagini-sociale";
+import { WaalaxyButon } from "./waalaxy-buton";
 
 const WAALAXY_APP = "https://app.waalaxy.com/";
 
@@ -186,6 +186,12 @@ async function CompaniiContent({
                     {c.responsabilNume && <span>· {c.responsabilNume}</span>}
                     <span>· {dict.vizitat(c.lastViewedAt ? formatDataRelativa(c.lastViewedAt.toISOString()) : dict.niciodata)}</span>
                   </p>
+                  {filtru.waalaxy === "netrimise" && c.deTrimisWaalaxy.length > 0 && (
+                    <p className="mt-0.5 text-[12px] text-[var(--ci-text-muted)]">
+                      <span className="font-semibold text-[#0a66c2]">in</span> {c.deTrimisWaalaxy.slice(0, 3).map((p) => (p.rol ? `${p.nume} (${p.rol})` : p.nume)).join(" · ")}
+                      {c.deTrimisWaalaxy.length > 3 ? ` +${c.deTrimisWaalaxy.length - 3}` : ""}
+                    </p>
+                  )}
                   {c.contacteFunctie.length > 0 && (
                     <p className="mt-0.5 text-[12px] text-[var(--ci-text-muted)]">
                       {c.contacteFunctie.map((p) => (p.functie ? `${p.nume} (${p.functie})` : p.nume)).join(" · ")}
@@ -213,18 +219,7 @@ async function CompaniiContent({
                     </span>
                   )}
                   {c.d177 && c.d177Stadiu && c.d177Stadiu !== "nou" && <Badge tone="indigo" icon={false}>{etichetaStadiuD177(c.d177Stadiu, locale)}</Badge>}
-                  {filtru.waalaxy === "netrimise" && (
-                    <a
-                      href={linkAngajatiLinkedin(c.linkedin) ?? cautaLinkedinPersoane(c.nume)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={ui.waalaxy.titluButon}
-                      aria-label={`${ui.waalaxy.titluButon}: ${c.nume}`}
-                      className="pointer-events-auto rounded-[var(--ci-radius-btn)] border border-[var(--ci-border)] bg-[var(--ci-surface)] px-2.5 py-1 text-[12px] font-semibold text-[var(--ci-primary)] hover:bg-[var(--ci-surface-2)]"
-                    >
-                      {ui.waalaxy.buton} ↗
-                    </a>
-                  )}
+                  {filtru.waalaxy === "netrimise" && c.deTrimisWaalaxy.length > 0 && <WaalaxyButon companyId={c.id} persoane={c.deTrimisWaalaxy.length} />}
                   {c.mec20 && <Badge tone="pink" icon={false}>20%</Badge>}
                   {c.decembrie && <Badge tone="indigo" icon={false}>{COMPANII_DICT[locale].filterBar.decembrie}</Badge>}
                   <span className="ci-tabular ml-2 text-[13px] font-semibold text-[var(--ci-text)]">

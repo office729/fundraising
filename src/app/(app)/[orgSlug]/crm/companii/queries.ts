@@ -59,6 +59,10 @@ function conditieContactFunctie(f: FiltruCompanii): SQL | null {
 
 // Firma are cel puțin un contact trimis în Waalaxy (invitație LinkedIn): un contact cu stare de outreach sau un eveniment de invitație (vezi lib/waalaxy-trimis.ts).
 const trimisWaalaxySql = sql`(exists (select 1 from ${contacts} wk where wk.company_id = ${companies.id} and wk.outreach_stare is not null) or exists (select 1 from outreach_evenimente we where we.company_id = ${companies.id} and we.tip = ${TIP_EVENIMENT_TRIMIS}))`;
+// Contact bun de trimis în Waalaxy: are profil personal LinkedIn, nu a fost încă trimis și nu a refuzat contactarea (GDPR).
+const contactDeTrimisSql = (alias: SQL) => sql`${alias}.linkedin ~* 'linkedin\\.com/(in|pub)/' and ${alias}.outreach_stare is null and ${alias}.consent_status <> 'nu'`;
+// „Netrimise”: firma are cel puțin un contact cu LinkedIn de trimis și niciunul trimis încă (firmele fără contacte LinkedIn nu apar: n-ai pe cine trimite).
+const deTrimisWaalaxySql = sql`(not ${trimisWaalaxySql} and exists (select 1 from ${contacts} wn where wn.company_id = ${companies.id} and ${contactDeTrimisSql(sql.raw("wn"))}))`;
 // Firmele care au sponsorizat (câștigate sau cu sumă primită), ca la „Sponsorii noștri”.
 const esteSponsorSql = sql`(${companies.status} = 'won' or coalesce(${companies.sumaSponsorizata}, 0) > 0)`;
 
@@ -118,7 +122,7 @@ function conditiiComune(f: FiltruCompanii, userId: string, esteAdmin: boolean) {
   else if (f.sponsor === "nu") cond.push(sql`not ${esteSponsorSql}`);
   // Waalaxy e doar pentru administrator: pentru ceilalți parametrul se ignoră.
   if (esteAdmin && f.waalaxy === "trimise") cond.push(trimisWaalaxySql);
-  else if (esteAdmin && f.waalaxy === "netrimise") cond.push(sql`not ${trimisWaalaxySql}`);
+  else if (esteAdmin && f.waalaxy === "netrimise") cond.push(deTrimisWaalaxySql);
   const dupaFunctie = conditieContactFunctie(f);
   if (dupaFunctie) cond.push(sql`exists (select 1 from ${contacts} where ${contacts.companyId} = ${companies.id} and ${dupaFunctie})`);
   if (f.banda) cond.push(sql`${bandaSql} = ${f.banda}`);
@@ -167,6 +171,7 @@ export type RandCompanie = {
   lastViewedAt: Date | null;
   contacteFunctie: { nume: string; functie: string | null }[]; // doar când filtrul de funcție e activ
   contacteFunctieTotal: number;
+  deTrimisWaalaxy: { nume: string; rol: string | null }[]; // doar pe filtrul „Waalaxy: netrimise”: persoanele cu LinkedIn care se pot trimite
 };
 
 const getCompaniiListaImpl = async (ctx: OrgContext, filtru: FiltruCompanii) => {
@@ -236,8 +241,24 @@ const getCompaniiListaImpl = async (ctx: OrgContext, filtru: FiltruCompanii) => 
     }
   }
 
+  // Pe „Waalaxy: netrimise”, fiecare firmă arată persoanele cu LinkedIn pe care le poți trimite.
+  const deTrimis = new Map<string, { nume: string; rol: string | null }[]>();
+  if (esteAdminCtx(ctx) && filtru.waalaxy === "netrimise" && rows.length) {
+    const persoane = await ctx.db
+      .select({ companyId: contacts.companyId, nume: contacts.nume, rol: contacts.rol })
+      .from(contacts)
+      .where(and(eq(contacts.orgId, ctx.orgId), inArray(contacts.companyId, rows.map((r) => r.id)), contactDeTrimisSql(sql.raw(`"contacts"`))))
+      .orderBy(desc(contacts.cheie), contacts.nume);
+    for (const p of persoane) deTrimis.set(p.companyId, [...(deTrimis.get(p.companyId) ?? []), { nume: p.nume, rol: p.rol }]);
+  }
+
   const pageSize = recente ? RECENTE_LIMIT : PAGE_SIZE;
-  const randuri = rows.map((r) => ({ ...r, contacteFunctie: (potrivite.get(r.id) ?? []).slice(0, 3), contacteFunctieTotal: potrivite.get(r.id)?.length ?? 0 }));
+  const randuri = rows.map((r) => ({
+    ...r,
+    contacteFunctie: (potrivite.get(r.id) ?? []).slice(0, 3),
+    contacteFunctieTotal: potrivite.get(r.id)?.length ?? 0,
+    deTrimisWaalaxy: deTrimis.get(r.id) ?? [],
+  }));
   return { rows: randuri as RandCompanie[], total, pageSize, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
 };
 export const getCompaniiLista = withOrgSession(getCompaniiListaImpl);

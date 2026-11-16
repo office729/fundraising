@@ -5,11 +5,11 @@ import type { Inovatie } from "./inovatii";
 export type InovatieEn = { titlu: string; descriere: string; categorie: string; cumFolosesti?: string };
 
 export const INOVATII_EN: Record<string, InovatieEn> = {
-  "2026-11-16-buton-waalaxy-netrimise": {
-    titlu: "Waalaxy button on companies not yet sent",
-    descriere: "In CRM Companies, the “Waalaxy: not sent” filter now shows a “Waalaxy” button on each company that opens its people on LinkedIn, plus a direct link to Waalaxy. It also works for companies that have no contact yet.",
+  "2026-11-16-trimite-waalaxy-lista": {
+    titlu: "Send to Waalaxy straight from the company list",
+    descriere: "In CRM Companies, the “Waalaxy: not sent” filter now shows only companies with contacts who have a LinkedIn profile and haven't been sent yet, with their people. The “Send to Waalaxy” button sends them in one click to the campaign for their role.",
     categorie: "Companies and sponsorships",
-    cumFolosesti: "Filter “not sent”, click “Waalaxy” on a company and import the decision makers found on LinkedIn into your Waalaxy campaign.",
+    cumFolosesti: "Filter “not sent”, send the companies to Waalaxy one by one, then check in Decision makers who accepted the invitation and call them first.",
   },
   "2026-11-09-tiktok-youtube-surse": {
     titlu: "TikTok and YouTube as separate sources in the donations report",
