@@ -83,6 +83,9 @@ curl -X PATCH -H "Authorization: Bearer <cheia>" -H "Content-Type: application/j
 # donațiile reușite (?de_la=2026-01-01)
 curl -H "Authorization: Bearer <cheia>" "${baza}/api/v1/donatii?de_la=2026-01-01"
 
+# totalurile pe campanie și cod pentru o sursă, fără date despre donatori
+curl -H "Authorization: Bearer <cheia>" "${baza}/api/v1/atribuiri?utm_source=alexandrit-creators&de_la=2026-01-01"
+
 # marchează o adresă respinsă sau reclamată
 curl -X POST -H "Authorization: Bearer <cheia>" -H "Content-Type: application/json" \\
   -d '{"email":"nume@exemplu.ro","tip":"respins"}' ${baza}/api/v1/email-evenimente`,
@@ -100,6 +103,7 @@ curl -X POST -H "Authorization: Bearer <cheia>" -H "Content-Type: application/js
         "donatori:citire": "Citește donatorii",
         "donatori:scriere": "Modifică câmpurile personalizate ale donatorilor",
         "donatii:citire": "Citește donațiile",
+        "atribuiri:citire": "Citește totalurile donațiilor pe sursă (fără date despre donatori)",
         "email:scriere": "Marchează adrese de e-mail respinse sau reclamate",
       } as Record<string, string>,
       evenimente: {
@@ -233,6 +237,7 @@ curl -X POST -H "Authorization: Bearer <key>" -H "Content-Type: application/json
         "donatori:citire": "Read donors",
         "donatori:scriere": "Edit donors' custom fields",
         "donatii:citire": "Read donations",
+        "atribuiri:citire": "Read donation totals by source (no donor data)",
         "email:scriere": "Mark bounced or complained email addresses",
       } as Record<string, string>,
       evenimente: {

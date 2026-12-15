@@ -110,3 +110,12 @@ test("tipIp: IPv4 corect, IPv6 corect, restul nu sunt adrese IP", () => {
   assert.equal(A.tipIp("zz::1"), 0);
   assert.equal(A.tipIp(""), 0);
 });
+
+test("totalurile pe sursă: parametri validați, rânduri fără date personale", () => {
+  assert.deepEqual(A.parametriAtribuiri(" Alexandrit-Creators ", null), { ok: true, p: { sursa: "alexandrit-creators", deLa: null } });
+  assert.equal(A.parametriAtribuiri("alexandrit-creators", "2026-12-01").p.deLa.toISOString(), "2026-12-01T00:00:00.000Z");
+  for (const s of [null, "", "-x", "a b", "x".repeat(61), "ș"]) assert.equal(A.parametriAtribuiri(s, null).cod, "sursa_invalida");
+  for (const d of ["2026-02-31", "01.12.2026", "2026-1-1"]) assert.equal(A.parametriAtribuiri("x", d).cod, "data_invalida");
+  const r = A.randAtribuiri({ campanie: "vara", cod: "abcd2345", donatii: "3", suma_lei: "250", recurente: 1n, reinnoiri: null, suma_reinnoiri_lei: -5, prima_la: "2026-12-01T10:00:00Z", ultima_la: null, email: "x@y.ro" });
+  assert.deepEqual(r, { campanie: "vara", cod: "abcd2345", donatii: 3, suma_lei: 250, recurente: 1, reinnoiri: 0, suma_reinnoiri_lei: 0, prima_la: "2026-12-01T10:00:00.000Z", ultima_la: null });
+});

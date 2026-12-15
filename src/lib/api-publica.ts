@@ -16,12 +16,13 @@ export function extrageBearer(antet: string | null | undefined): string | null {
   return m && esteCheieApi(m[1]) ? m[1] : null;
 }
 
-export const SCOPURI = ["donatori:citire", "donatori:scriere", "donatii:citire", "email:scriere"] as const;
+export const SCOPURI = ["donatori:citire", "donatori:scriere", "donatii:citire", "atribuiri:citire", "email:scriere"] as const;
 export type Scop = (typeof SCOPURI)[number];
 export const ETICHETE_SCOP: Record<Scop, string> = {
   "donatori:citire": "Citește donatorii",
   "donatori:scriere": "Modifică câmpurile personalizate ale donatorilor",
   "donatii:citire": "Citește donațiile",
+  "atribuiri:citire": "Citește totalurile donațiilor pe sursă (fără date despre donatori)",
   "email:scriere": "Marchează adrese de e-mail respinse sau reclamate",
 };
 export const esteScop = (x: unknown): x is Scop => typeof x === "string" && (SCOPURI as readonly string[]).includes(x);
@@ -152,4 +153,36 @@ export function rezultatLivrare(cod: number | null): "trimis" | "esuat" | "dezac
   if (cod !== null && cod >= 200 && cod < 300) return "trimis";
   if (cod === 410) return "dezactiveaza";
   return "esuat";
+}
+
+// ===== Totalurile pe sursă (/api/v1/atribuiri) =====
+// Doar sume și numere pe campanie și cod (utm_campaign, utm_content), pentru o singură sursă (utm_source): fără donatori, e-mailuri sau donații individuale.
+export const FEREASTRA_ATRIBUIRI_ZILE = 30; // ca în raportul de reclame: un clic mai vechi de 30 de zile față de donație nu se mai numără
+export type ParametriAtribuiri = { sursa: string; deLa: Date | null };
+export function parametriAtribuiri(sursaBruta: string | null, deLaBrut: string | null): { ok: true; p: ParametriAtribuiri } | { ok: false; cod: string; mesaj: string } {
+  const sursa = (sursaBruta ?? "").trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9_.:-]{0,59}$/.test(sursa)) return { ok: false, cod: "sursa_invalida", mesaj: "Parametrul „utm_source” e obligatoriu: litere mici, cifre și . _ : - (de exemplu alexandrit-creators)." };
+  if (!deLaBrut) return { ok: true, p: { sursa, deLa: null } };
+  const deLa = /^\d{4}-\d{2}-\d{2}$/.test(deLaBrut) ? new Date(`${deLaBrut}T00:00:00Z`) : null;
+  if (!deLa || Number.isNaN(deLa.getTime()) || deLa.toISOString().slice(0, 10) !== deLaBrut) return { ok: false, cod: "data_invalida", mesaj: "Parametrul „de_la” trebuie să fie o dată de forma 2026-01-31." };
+  return { ok: true, p: { sursa, deLa } };
+}
+export type RandAtribuiri = { campanie: string | null; cod: string | null; donatii: number; suma_lei: number; recurente: number; reinnoiri: number; suma_reinnoiri_lei: number; prima_la: string | null; ultima_la: string | null };
+const intreg = (v: unknown) => {
+  const n = Number(v ?? 0);
+  return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+};
+const isoSauNull = (v: unknown) => (v == null ? null : new Date(v as string).toISOString());
+export function randAtribuiri(r: Record<string, unknown>): RandAtribuiri {
+  return {
+    campanie: r.campanie == null ? null : String(r.campanie),
+    cod: r.cod == null ? null : String(r.cod),
+    donatii: intreg(r.donatii),
+    suma_lei: intreg(r.suma_lei),
+    recurente: intreg(r.recurente),
+    reinnoiri: intreg(r.reinnoiri),
+    suma_reinnoiri_lei: intreg(r.suma_reinnoiri_lei),
+    prima_la: isoSauNull(r.prima_la),
+    ultima_la: isoSauNull(r.ultima_la),
+  };
 }
