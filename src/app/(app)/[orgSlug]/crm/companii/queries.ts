@@ -163,6 +163,9 @@ export type RandCompanie = {
   banda: "A" | "B" | "C";
   caldMotiv: string | null; // donator | sponsor | voluntar, din căile calde calculate la nivelul bazei
   temperatura: "cald" | "rece" | null;
+  sunat: boolean; // marcajele rapide (lib/companii-marcaje.ts)
+  refuz: boolean;
+  faraDecident: boolean;
   updatedAt: Date;
   lastViewedAt: Date | null;
   contacteFunctie: { nume: string; functie: string | null }[]; // doar când filtrul de funcție e activ
@@ -195,6 +198,9 @@ const getCompaniiListaImpl = async (ctx: OrgContext, filtru: FiltruCompanii) => 
       banda: bandaSql,
       caldMotiv: sql<string | null>`(select k.data->'motive'->>(${companies.id}::text) from crm_kv k where k.org_id = ${companies.orgId} and k.path = 'cai-calde-set')`,
       temperatura: companies.temperatura,
+      sunat: sql<boolean>`(${companies.extra}->'marcaje'->>'sunat') is not null`,
+      refuz: sql<boolean>`(${companies.extra}->'marcaje'->>'refuz') is not null`,
+      faraDecident: sql<boolean>`(${companies.extra}->'marcaje'->>'faraDecident') is not null`,
       updatedAt: companies.updatedAt,
       lastViewedAt: companies.lastViewedAt,
     })

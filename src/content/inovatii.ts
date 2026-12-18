@@ -30,6 +30,16 @@ export type Inovatie = {
 
 export const INOVATII: Inovatie[] = [
   {
+    id: "2026-12-18-marcaje-companii",
+    data: "2026-12-18",
+    titlu: "Marcaje rapide pe fiecare firmă: am sunat, nu vrea contactată, nu am decidentul",
+    descriere: "În Companii, fiecare rând are trei butoane: inima (am sunat), steaua (firma nu vrea să fie contactată) și cercul (nu am contactul persoanei care decide sponsorizările). Firmele cu steaua nu mai primesc emailuri de la agent și nici invitații Waalaxy.",
+    categorie: "Companii și sponsorizări",
+    tip: "nou",
+    link: "companii",
+    cumFolosesti: "Când suni din listă, bifezi inima; dacă nu ajungi la cine decide, pui cercul și le cauți contactul separat.",
+  },
+  {
     id: "2026-11-09-tiktok-youtube-surse",
     data: "2026-11-09",
     titlu: "TikTok și YouTube, surse separate în raportul donațiilor",

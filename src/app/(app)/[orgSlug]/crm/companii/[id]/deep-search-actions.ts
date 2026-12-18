@@ -292,7 +292,7 @@ const gol = (eroare?: string): RezultatAprobareLot => ({ ok: !eroare, eroare, ad
 type WaalaxyConfig = { cheie: string; listaId: string; campanieImplicita: string; campaniiPeGrup: Record<string, string> };
 
 type PregatitAprobare = {
-  candidati: (RandCandidat & { firma: string })[];
+  candidati: (RandCandidat & { firma: string; firmaRefuz: boolean })[];
   plan: ReturnType<typeof planAprobare>;
   chei: Partial<Record<Furnizor, string>>;
   cuTelefon: boolean;
@@ -315,7 +315,7 @@ const aprobaFaze = withOrgFaze<[string[], OptiuniAprobare], PregatitAprobare, Ex
     const curate = idsValide(Array.isArray(ids) ? ids : [], MAX_APROBARE);
     if (curate.length === 0) return { gata: gol(m.nicioPersoanaSelectata) };
     const randuri = await ctx.db
-      .select({ c: prospectareCandidati, firma: companies.nume })
+      .select({ c: prospectareCandidati, firma: companies.nume, refuz: sql<boolean>`(${companies.extra}->'marcaje'->>'refuz') is not null` })
       .from(prospectareCandidati)
       .innerJoin(companies, eq(companies.id, prospectareCandidati.companyId))
       .where(and(inArray(prospectareCandidati.id, curate), eq(prospectareCandidati.orgId, ctx.orgId), eq(prospectareCandidati.stare, "nou"), sql`${companies.deletedAt} is null`));
@@ -325,7 +325,7 @@ const aprobaFaze = withOrgFaze<[string[], OptiuniAprobare], PregatitAprobare, Ex
     const supr = await incarcaSuprimate(ctx.db, ctx.orgId);
     const cerute = randuri.filter(({ c }) => esteSuprimataOrg(supr, c));
     const excluse = cerute.length ? await respingeCuAmprenta(ctx, cerute.map((x) => x.c)) : 0;
-    const ramasi = randuri.filter((x) => !cerute.includes(x)).map(({ c, firma }) => ({ ...c, firma }));
+    const ramasi = randuri.filter((x) => !cerute.includes(x)).map(({ c, firma, refuz }) => ({ ...c, firma, firmaRefuz: refuz }));
     if (ramasi.length === 0) return { gata: { ...gol(), ok: true, excluse } };
 
     const cuTelefon = optiuni?.cuTelefon === true;
@@ -436,7 +436,8 @@ const aprobaFaze = withOrgFaze<[string[], OptiuniAprobare], PregatitAprobare, Ex
       const peCampanie = new Map<string, (typeof p.candidati)[number][]>();
       for (const c of p.candidati) {
         const necumparat = Object.entries(p.plan.cumpara).some(([fz, idsC]) => esecuri[fz] && idsC.includes(c.id));
-        if (necumparat || !linkedinSigur(c.linkedin)) continue;
+        // Firma marcată „nu vrea contactată” nu primește invitații pe LinkedIn (contactul se poate adăuga în CRM, dar nu se trimite).
+        if (necumparat || c.firmaRefuz || !linkedinSigur(c.linkedin)) continue;
         const grup = grupRol(c.prioritate);
         const campanie = (grup !== "altul" && p.waalaxy.campaniiPeGrup[grup]) || p.waalaxy.campanieImplicita;
         peCampanie.set(campanie, [...(peCampanie.get(campanie) ?? []), c]);

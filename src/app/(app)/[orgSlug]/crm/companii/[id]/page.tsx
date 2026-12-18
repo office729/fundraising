@@ -34,6 +34,8 @@ import type { PersoanaDeAprobat } from "../actions";
 import { DocumenteFirma } from "../../instrumente/_comun/documente-firma";
 import { PaginiSociale } from "./pagini-sociale";
 import { PipelineCard } from "./pipeline-card";
+import { citesteMarcaje } from "@/lib/companii-marcaje";
+import { MarcajeContact } from "../marcaje-contact";
 import { ScorCard } from "./scor-card";
 import { ScriptTelefon } from "./script-telefon";
 import { CampuriPersonalizateCard } from "../../components/campuri-personalizate-card";
@@ -114,7 +116,10 @@ export default async function CompanieProfilPage({
               <Building2 className="h-6 w-6" />
             </span>
             <div>
-              <h1 className="ci-display text-lg font-bold text-[var(--ci-text)]">{c.nume}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="ci-display text-lg font-bold text-[var(--ci-text)]">{c.nume}</h1>
+                <MarcajeContact companyId={c.id} initial={{ sunat: !!citesteMarcaje(c.extra).sunat, refuz: !!citesteMarcaje(c.extra).refuz, faraDecident: !!citesteMarcaje(c.extra).faraDecident }} />
+              </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <Badge tone={c.status === "won" ? "green" : c.status === "lost" ? "red" : c.status === "parked" ? "neutral" : "blue"}>{c.status}</Badge>
                 {c.industrie && <Badge tone="neutral">{c.industrie}</Badge>}

@@ -18,6 +18,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { COMPANII_DICT } from "@/lib/i18n/dictionaries/companii";
 import { COMPANII_UI_DICT, intlLocale } from "@/lib/i18n/dictionaries/companii-ui";
 import { D177Badge } from "./d177-badge";
+import { MarcajeContact } from "./marcaje-contact";
 import { AddCompanyButton, CalendarLucruButton, ImportCsvButton, TopButton } from "./header-actions";
 import { FereastraFiscala } from "./fereastra-fiscala";
 import { FilterBar } from "./filter-bar";
@@ -137,10 +138,13 @@ async function CompaniiContent({
           </div>
         ) : (
           <div className="divide-y divide-[var(--ci-border)]">
-            {lista.rows.map((c) => (
+            {lista.rows.map((c, i) => (
               // Rândul e un <div>, iar linkul fișei acoperă tot rândul (after:inset-0): siglele „in”/„f” sunt
               // linkuri proprii și nu pot sta în interiorul unui alt <a>.
               <div key={c.id} className="relative flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-[var(--ci-surface-2)]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                <span className="ci-tabular w-9 shrink-0 text-right text-[12px] text-[var(--ci-text-faint)]">{((filtru.pagina - 1) * lista.pageSize + i + 1).toLocaleString(nf)}</span>
+                <MarcajeContact key={`${c.id}-${c.sunat}${c.refuz}${c.faraDecident}`} companyId={c.id} initial={{ sunat: c.sunat, refuz: c.refuz, faraDecident: c.faraDecident }} />
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Link
@@ -172,6 +176,7 @@ async function CompaniiContent({
                       {COMPANII_DICT[locale].filterBar.persoanePotrivite(c.contacteFunctieTotal - c.contacteFunctie.length)}
                     </p>
                   )}
+                </div>
                 </div>
                 <div className="pointer-events-none relative z-10 flex shrink-0 items-center gap-1.5">
                   {areBenzi && (

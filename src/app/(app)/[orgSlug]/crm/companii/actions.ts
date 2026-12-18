@@ -19,6 +19,7 @@ import { urlWebSigur } from "@/lib/validation";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { COMPANII_UI_DICT } from "@/lib/i18n/dictionaries/companii-ui";
 import { adaugaSuprimare } from "@/lib/agent-email/store";
+import { esteMarcajContact } from "@/lib/companii-marcaje";
 import { agentEmailMesaje, agentEmailRaspunsuri, apeluri, companies, companyNotite, companySponsorizari, companyStageLog, contacts, crmKv, prospectareCandidati } from "@/lib/db/schema";
 
 export type ActionState = { error: string | null };
@@ -83,6 +84,22 @@ export const comutaMarcaj = withOrgSession(
     return { error: null };
   },
 );
+
+// Marcajele rapide de pe rândul firmei (inimă = am sunat, stea = nu vrea contactată, cerc = nu am decidentul): vezi lib/companii-marcaje.ts.
+// Se scrie doar cheia atinsă din extra.marcaje, ca două marcaje simultane să nu se suprascrie între ele.
+export const comutaContactFirma = withOrgSession(async (ctx, companyId: string, marcaj: string, activ: boolean): Promise<ActionState> => {
+  const m = await mesaje();
+  if (!esteMarcajContact(marcaj) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(companyId)) return { error: m.firmaNegasita };
+  const actuale = sql`coalesce(${companies.extra}->'marcaje', '{}'::jsonb)`;
+  const noi = activ === true ? sql`${actuale} || jsonb_build_object(${marcaj}::text, ${new Date().toISOString()}::text)` : sql`${actuale} - ${marcaj}::text`;
+  const r = await ctx.db
+    .update(companies)
+    .set({ extra: sql`jsonb_set(coalesce(${companies.extra}, '{}'::jsonb), '{marcaje}', ${noi})`, updatedBy: ctx.userId })
+    .where(and(eq(companies.id, companyId), eq(companies.orgId, ctx.orgId)))
+    .returning({ id: companies.id });
+  if (!r[0]) return { error: m.firmaNegasita };
+  return { error: null };
+});
 
 export const seteazaResponsabil = withOrgSession(async (ctx, companyId: string, ownerId: string | null): Promise<ActionState> => {
   const m = await mesaje();

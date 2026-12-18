@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { poateFiDistribuit } from "@/lib/campanii/distribuibil";
 import { companies, contacts, fundraisingPages } from "@/lib/db/schema";
@@ -43,8 +43,9 @@ export async function verificaDestinatarAcum(
         return t("Persoana de contact nu mai poate primi emailuri.", "The contact can no longer receive emails.");
     }
   }
-  const [f] = await db.select({ stage: companies.stage, status: companies.status, stergeLa: companies.deletedAt }).from(companies).where(and(eq(companies.orgId, orgId), eq(companies.id, x.companyId))).limit(1);
+  const [f] = await db.select({ stage: companies.stage, status: companies.status, stergeLa: companies.deletedAt, refuz: sql<boolean>`(${companies.extra}->'marcaje'->>'refuz') is not null` }).from(companies).where(and(eq(companies.orgId, orgId), eq(companies.id, x.companyId))).limit(1);
   if (!f) return t("Firma nu mai există în CRM.", "The company no longer exists in the CRM.");
+  if (f.refuz) return t("Firma e marcată „nu vrea contactată” în CRM. Nu trimitem.", "The company is marked “does not want to be contacted” in the CRM. We do not send.");
   const ultim = x.tip === "prim" ? await primMailRecent(db, orgId, x.companyId, x.mesajId, 60) : null;
   const m = firmaEligibila({ stergeLa: f.stergeLa ? f.stergeLa.toISOString() : null, status: f.status, stage: f.stage, tip: x.tip, ultimulPrimMail: ultim?.la ?? null }, new Date());
   switch (m) {

@@ -5,6 +5,12 @@ import type { Inovatie } from "./inovatii";
 export type InovatieEn = { titlu: string; descriere: string; categorie: string; cumFolosesti?: string };
 
 export const INOVATII_EN: Record<string, InovatieEn> = {
+  "2026-12-18-marcaje-companii": {
+    titlu: "Quick marks on every company: called, do not contact, no decision-maker",
+    descriere: "In Companies, every row has three buttons: the heart (called), the star (the company does not want to be contacted) and the circle (no contact for the person who decides sponsorships). Companies with the star no longer get emails from the agent or Waalaxy invitations.",
+    categorie: "Companies and sponsorships",
+    cumFolosesti: "While calling down the list, tick the heart; if you cannot reach the decision-maker, set the circle and look for their contact separately.",
+  },
   "2026-11-09-tiktok-youtube-surse": {
     titlu: "TikTok and YouTube as separate sources in the donations report",
     descriere: "In “Donation sources” you now see TikTok ads, organic TikTok, YouTube ads and organic YouTube separately, not only under “Other social networks”. Older donations stay where they were saved.",

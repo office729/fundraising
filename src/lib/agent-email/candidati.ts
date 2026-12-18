@@ -39,6 +39,8 @@ export async function cautaCandidati(ctx: OrgContext, brut: Partial<FiltreCandid
   const conditii = [eq(companies.orgId, ctx.orgId), isNull(companies.deletedAt), sql`${companies.status} <> 'lost'`];
   // Sponsorii noștri se recontactă din orice etapă; ceilalți, doar dacă sunt la început de drum.
   if (f.tip !== "sponsori") conditii.push(inArray(companies.stage, [...ETAPE_INITIALE] as ("nou" | "pe_viitor" | "email" | "mesaj")[]));
+  // Firmele marcate „nu vrea contactată” (steaua din lista de companii) nu se propun niciodată.
+  conditii.push(sql`(${companies.extra}->'marcaje'->>'refuz') is null`);
   if (f.tip === "sponsori") conditii.push(sponsorSql);
   if (f.tip === "noi") conditii.push(sql`not ${sponsorSql}`);
   if (f.q) conditii.push(sql`${sqlFaraDiacritice(companies.nume)} like ${patternLike(f.q)}`);
