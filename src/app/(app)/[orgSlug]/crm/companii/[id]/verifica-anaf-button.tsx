@@ -30,25 +30,61 @@ export function VerificaAnafButton({
   const router = useRouter();
   const [seVerifica, setSeVerifica] = useState(false);
   const [eroare, setEroare] = useState("");
+  const [cuiScris, setCuiScris] = useState("");
+  const [deConfirmat, setDeConfirmat] = useState("");
+  const [faraBilant, setFaraBilant] = useState(false);
 
-  async function verifica() {
+  async function verifica(confirmat = false) {
     setSeVerifica(true);
     setEroare("");
-    const r = await verificaAnaf(orgSlug, companyId);
-    setSeVerifica(false);
-    if (r.error) {
-      setEroare(r.error);
-      return;
+    setDeConfirmat("");
+    setFaraBilant(false);
+    try {
+      const r = await verificaAnaf(orgSlug, companyId, cui ? undefined : cuiScris, confirmat);
+      if (r.error) setEroare(r.error);
+      else if (r.confirmaNume) setDeConfirmat(r.confirmaNume);
+      else {
+        setFaraBilant(r.anBilant == null);
+        router.refresh();
+      }
+    } finally {
+      setSeVerifica(false);
     }
-    router.refresh();
   }
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-[var(--ci-radius-card)] border border-[var(--ci-border)] bg-[var(--ci-surface-2)] px-3.5 py-3">
-      <Button variant="secondary" size="sm" onClick={verifica} loading={seVerifica} disabled={!cui}>
+      {!cui && (
+        <label className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ci-text-muted)]">
+          {ui.cuiEticheta}
+          <input
+            value={cuiScris}
+            onChange={(e) => setCuiScris(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && cuiScris.trim()) verifica();
+            }}
+            inputMode="numeric"
+            placeholder={ui.cuiExemplu}
+            className="w-36 rounded-[var(--ci-radius-btn)] border border-[var(--ci-border)] bg-[var(--ci-surface)] px-2.5 py-1.5 text-[13px] text-[var(--ci-text)] focus-visible:ring-2 focus-visible:ring-[var(--ci-primary)] focus-visible:outline-none"
+          />
+        </label>
+      )}
+      <Button variant="secondary" size="sm" onClick={() => verifica()} loading={seVerifica} disabled={!cui && !cuiScris.trim()}>
         <RefreshCw className="h-3.5 w-3.5" /> {ui.verificaAnaf}
       </Button>
-      {!cui && <span className="text-[12px] text-[var(--ci-text-faint)]">{ui.completeazaCui}</span>}
+      {!cui && !deConfirmat && !eroare && <span className="text-[12px] text-[var(--ci-text-faint)]">{ui.completeazaCui}</span>}
+      {deConfirmat && (
+        <span className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ci-text)]">
+          {ui.confirmaNume(deConfirmat)}
+          <Button variant="secondary" size="sm" onClick={() => verifica(true)}>
+            {ui.daFoloseste}
+          </Button>
+          <button type="button" onClick={() => setDeConfirmat("")} className="text-[12px] font-medium text-[var(--ci-text-muted)] underline">
+            {ui.nuEAceeasi}
+          </button>
+        </span>
+      )}
+      {faraBilant && <span className="text-[12px] text-[var(--ci-text-muted)]">{ui.faraBilant}</span>}
       {anafVerificatLa && (
         <span className="flex items-center gap-1.5 text-[12px] text-[var(--ci-text-muted)]">
           {anafActiv ? (

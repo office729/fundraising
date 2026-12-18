@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Settings } from "lucide-react";
+import { ChevronDown, Circle, Heart, Settings, Star } from "lucide-react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -126,7 +126,12 @@ export function FilterBar({
   function toggleMarcaj(m: string) {
     const set = new Set(f.marcaje);
     if (set.has(m)) set.delete(m);
-    else set.add(m);
+    else {
+      set.add(m);
+      // „Sunate” și „Nesunate” se exclud una pe alta.
+      if (m === "sunat") set.delete("nesunat");
+      if (m === "nesunat") set.delete("sunat");
+    }
     push({ marcaj: [...set] });
   }
 
@@ -257,6 +262,23 @@ export function FilterBar({
           {df.caz}
           {f.marcaje.includes("caz") && <span aria-hidden>✕</span>}
         </button>
+        {(
+          [
+            { m: "sunat", Icon: Heart, culoare: "var(--ci-red)", eticheta: df.sunate, hint: df.sunateHint, plin: true },
+            { m: "nesunat", Icon: Heart, culoare: "var(--ci-text-faint)", eticheta: df.nesunate, hint: df.nesunateHint, plin: false },
+            { m: "refuz", Icon: Star, culoare: "var(--ci-amber)", eticheta: df.refuz, hint: df.refuzHint, plin: true },
+            { m: "faraDecident", Icon: Circle, culoare: "var(--ci-primary)", eticheta: df.faraDecident, hint: df.faraDecidentHint, plin: true },
+          ] as const
+        ).map(({ m, Icon, culoare, eticheta, hint, plin }) => {
+          const activ = f.marcaje.includes(m);
+          return (
+            <button key={m} type="button" onClick={() => toggleMarcaj(m)} aria-pressed={activ} title={activ ? df.scoateFiltrul : hint} className={buton(activ)}>
+              <Icon className="h-3.5 w-3.5" aria-hidden fill={plin ? culoare : "none"} stroke={culoare} />
+              {eticheta}
+              {activ && <span aria-hidden>✕</span>}
+            </button>
+          );
+        })}
         <select
           value={f.contact === "toate" ? "" : f.contact}
           onChange={(e) => push({ contact: e.target.value || null })}

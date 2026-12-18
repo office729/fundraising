@@ -36,7 +36,7 @@ export type FiltruCompanii = {
   cald: boolean; // doar firmele cu o cale caldă (vezi cai-calde-global.ts); doar pentru pachetul IMPACT
   imbogatit: boolean; // îmbogățite la un furnizor în ultimele 30 de zile și încă nesponsorizate; doar pentru pachetul IMPACT
   sprint: boolean; // „sprint fiscal”: firme cu capacitate (sumă disponibilă sau estimată), încă nesemnate; doar pentru pachetul IMPACT
-  marcaje: string[]; // subset din ["d177", "decembrie", "caz"]
+  marcaje: string[]; // subset din ["d177", "decembrie", "caz"] + marcajele rapide: "sunat" | "nesunat", "refuz", "faraDecident"
   vezi: "toata" | "lucrate" | "recente"; // „recente” = ultimele 20 firme la care a lucrat utilizatorul curent
   q: string;
   pagina: number;
@@ -69,7 +69,7 @@ export function numarFiltreActive(f: FiltruCompanii): number {
   );
 }
 
-const MARCAJE_VALIDE = new Set(["d177", "decembrie", "caz"]);
+const MARCAJE_VALIDE = new Set(["d177", "decembrie", "caz", "sunat", "nesunat", "refuz", "faraDecident"]);
 const PERIOADA_VALIDA = new Set<PerioadaTip>(["toate", "q1", "q2", "q3", "q4", "an", "luna", "saptamana", "interval"]);
 
 // Citește filtrele din URLSearchParams (searchParams din Server Component

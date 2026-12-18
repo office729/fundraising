@@ -5,6 +5,24 @@ import type { Inovatie } from "./inovatii";
 export type InovatieEn = { titlu: string; descriere: string; categorie: string; cumFolosesti?: string };
 
 export const INOVATII_EN: Record<string, InovatieEn> = {
+  "2026-12-18-taskuri-followup": {
+    titlu: "Scheduled tasks and follow-ups, linked to companies and the calendar",
+    descriere: "Schedule calls, emails, meetings and follow-ups from the companies list, a company profile or Tasks, with date, time, contact person and owner. They show in the Calendar, and those due today or overdue in the bell.",
+    categorie: "Companies and sponsorships",
+    cumFolosesti: "After each call, press the calendar icon on the company row and schedule the next step, so no company is forgotten.",
+  },
+  "2026-12-18-filtre-marcaje": {
+    titlu: "Mark filters in Companies: called, not called, do not contact, no decision-maker",
+    descriere: "Next to the other filters in Companies you can pick the companies you have or have not called, those that do not want to be contacted and those where you lack the decision-maker's contact. They combine with county, owner and the rest of the filters.",
+    categorie: "Companies and sponsorships",
+    cumFolosesti: "For today's call list, pick “Not called” and your county; afterwards, “No decision-maker” shows the contacts you still need to find.",
+  },
+  "2026-12-18-anaf-cu-cui": {
+    titlu: "Check ANAF for companies without a CUI too: type it next to the button",
+    descriere: "On a company profile, under Finance, you can type the CUI right next to “Check ANAF”. Revenue, profit, employees, balance-sheet year, fiscal status and address are taken from ANAF and saved on the profile. If the name at ANAF does not look like the company's name, you are asked first.",
+    categorie: "Companies and sponsorships",
+    cumFolosesti: "Before a call, type the company's CUI and check it: you see the profit and how much it can redirect through D177.",
+  },
   "2026-12-18-marcaje-companii": {
     titlu: "Quick marks on every company: called, do not contact, no decision-maker",
     descriere: "In Companies, every row has three buttons: the heart (called), the star (the company does not want to be contacted) and the circle (no contact for the person who decides sponsorships). Companies with the star no longer get emails from the agent or Waalaxy invitations.",

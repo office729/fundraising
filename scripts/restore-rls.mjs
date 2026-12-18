@@ -774,6 +774,9 @@ const POLICIES = [
   `create policy rezultate_actualizari_tenant_isolation on rezultate_actualizari
     using      (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)
     with check (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)`,
+  `create policy crm_sarcini_tenant_isolation on crm_sarcini
+    using      (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)
+    with check (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)`,
   `create policy activitati_tenant_isolation on activitati
     using      (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)
     with check (org_id = nullif(current_setting('app.current_org_id', true), '')::uuid)`,
@@ -1077,6 +1080,7 @@ const FORCE_TABLES = [
   "rezultate_cheie",
   "rezultate_actualizari",
   "activitati",
+  "crm_sarcini",
   "blocaje",
   "angajati_absente",
   "performanta_notificari",

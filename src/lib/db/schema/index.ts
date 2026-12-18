@@ -46,3 +46,4 @@ export * from "./agent-email";
 export * from "./influenceri";
 export * from "./analize-ai";
 export * from "./surse-donatii";
+export * from "./sarcini";

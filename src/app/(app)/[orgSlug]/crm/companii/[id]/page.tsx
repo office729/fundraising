@@ -36,6 +36,12 @@ import { PaginiSociale } from "./pagini-sociale";
 import { PipelineCard } from "./pipeline-card";
 import { citesteMarcaje } from "@/lib/companii-marcaje";
 import { MarcajeContact } from "../marcaje-contact";
+import { listeazaSarcini } from "../../taskuri/actions";
+import { ListaSarcini } from "../../taskuri/lista-sarcini";
+import { ProgrameazaButton } from "../../taskuri/programeaza";
+import { CalendarFirma } from "../../taskuri/calendar-firma";
+import { SARCINI_DICT } from "@/lib/i18n/dictionaries/sarcini-ui";
+import { aziBucuresti } from "@/lib/granturi/stari";
 import { ScorCard } from "./scor-card";
 import { ScriptTelefon } from "./script-telefon";
 import { CampuriPersonalizateCard } from "../../components/campuri-personalizate-card";
@@ -60,6 +66,7 @@ export default async function CompanieProfilPage({
   const { tab } = await searchParams;
   const data = await getCompanieDetaliu(orgSlug, id);
   if (!data) notFound();
+  const sarciniFirma = await listeazaSarcini(orgSlug, { companyId: data.companie.id });
   // adresa veche (UUID complet, doar hex) → adresa cu denumirea firmei
   if (id !== data.segmentCanonic) redirect(`/${orgSlug}/crm/companii/${data.segmentCanonic}`);
   const locale = await getLocale();
@@ -214,6 +221,25 @@ export default async function CompanieProfilPage({
           poateSchimba={access.role === "owner" || access.role === "admin"}
         />
       )}
+
+      <Card padded={false}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ci-border)] px-4 py-3">
+          <h2 className="ci-display text-[14px] font-semibold text-[var(--ci-text)]">{SARCINI_DICT[locale].sectiune}</h2>
+          <ProgrameazaButton varianta="secundar" firma={{ id: c.id, nume: c.nume }} />
+        </div>
+        <div className="grid md:grid-cols-[300px_1fr]">
+          <div className="border-b border-[var(--ci-border)] md:border-r md:border-b-0">
+            <CalendarFirma firma={{ id: c.id, nume: c.nume }} azi={aziBucuresti()} zileCuSarcini={sarciniFirma.map((s) => s.scadenta)} />
+          </div>
+          <div className="min-w-0">
+            {sarciniFirma.length === 0 ? (
+              <p className="px-4 py-3 text-[13px] text-[var(--ci-text-muted)]">{SARCINI_DICT[locale].nicioSarcinaFirma}</p>
+            ) : (
+              <ListaSarcini sarcini={sarciniFirma} azi={aziBucuresti()} faraFirma />
+            )}
+          </div>
+        </div>
+      </Card>
 
       <PipelineCard
         companyId={c.id}

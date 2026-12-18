@@ -23,6 +23,26 @@ export function curataCui(cui: string): string {
   return cui.trim().toUpperCase().replace(/^RO/, "").replace(/[^0-9]/g, "");
 }
 
+// Numele din CRM și denumirea de la ANAF par a fi aceeași firmă? Se ignoră diacriticele, forma juridică și punctuația; contează cuvintele proprii din nume.
+// Folosit când cineva scrie de mână un CUI: dacă numele nu seamănă, cerem confirmare înainte de a scrie datele pe fișă.
+export function numeAsemanatoare(a: string, b: string): boolean {
+  const cuvinte = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\b(s\.?\s?r\.?\s?l|s\.\s?a|s\.?\s?c)\b\.?/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter((w) => w && !["srl", "sa", "sc", "pfa", "ii", "if", "snc", "sca", "scs"].includes(w));
+  const x = cuvinte(a);
+  const y = cuvinte(b);
+  if (!x.length || !y.length) return false;
+  if (x.join("") === y.join("")) return true;
+  const comune = x.filter((w) => y.includes(w)).length;
+  return comune / Math.min(x.length, y.length) >= 0.5;
+}
+
 export type AnafStareFiscala = {
   cui: string;
   denumire: string | null;

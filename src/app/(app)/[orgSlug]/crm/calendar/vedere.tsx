@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { CALENDAR_UI_DICT } from "@/lib/i18n/dictionaries/calendar-ui";
 
 import { Card } from "../components/ui/card";
+import { ProgrameazaButton } from "../taskuri/programeaza";
 
 // Culoarea fiecărui tip de eveniment (puncte și etichete); termenele care cer acțiune sunt în roșu sau chihlimbar, momentele de campanie în albastru.
 const CULOARE: Record<TipEveniment, string> = {
@@ -17,6 +18,7 @@ const CULOARE: Record<TipEveniment, string> = {
   followup: "var(--ci-amber)",
   voluntari: "var(--ci-teal)",
   moment: "var(--ci-blue)",
+  sarcina: "var(--ci-primary)",
 };
 
 // Forma completează culoarea: termenele care cer acțiune (grant, raportare, fiscal) nu sunt cercuri, deci se disting și fără culori.
@@ -29,6 +31,7 @@ const FORMA: Record<TipEveniment, string> = {
   followup: "rounded-full",
   voluntari: "rounded-full",
   moment: "rounded-full",
+  sarcina: "rounded-sm",
 };
 
 function Punct({ tip, mic }: { tip: TipEveniment; mic?: boolean }) {
@@ -36,7 +39,7 @@ function Punct({ tip, mic }: { tip: TipEveniment; mic?: boolean }) {
 }
 
 // Termenele de acțiune care au trecut sau cad azi se marchează în listă (la „moment de campanie” sau „follow-up” nu are rost).
-const CERE_ACTIUNE: TipEveniment[] = ["grant", "raportare", "obiectiv", "followup"];
+const CERE_ACTIUNE: TipEveniment[] = ["grant", "raportare", "obiectiv", "followup", "sarcina"];
 
 const zi = (data: string) => Number(data.slice(8, 10));
 const dataLunga = (data: string, locale: Locale) => new Date(`${data}T12:00:00`).toLocaleDateString(locale === "ro" ? "ro-RO" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -86,7 +89,8 @@ export function CalendarVedere({ orgSlug, an, luna, azi, evenimente, locale }: {
             </p>
           </div>
         </div>
-        <nav aria-label={dict.schimbaLuna} className="flex items-center gap-2">
+        <nav aria-label={dict.schimbaLuna} className="flex flex-wrap items-center gap-2">
+          <ProgrameazaButton />
           <Link prefetch={false} href={link(lunaVecina(an, luna, -1))} className={butonNav} aria-label={dict.lunaAnterioara}>
             <ChevronLeft className="h-4 w-4" />
           </Link>

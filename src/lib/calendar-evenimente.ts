@@ -4,7 +4,7 @@ import "server-only";
 
 import type { OrgContext } from "@/lib/auth/guard";
 import { areModul } from "@/lib/billing/packages";
-import { activitati, companies, fundraisingPages, granturi, volunteerActivities, volunteerShifts } from "@/lib/db/schema";
+import { activitati, companies, fundraisingPages, granturi, sarcini, volunteerActivities, volunteerShifts } from "@/lib/db/schema";
 import { aziBucuresti } from "@/lib/granturi/stari";
 import { evenimenteStatice, type EvenimentCalendar } from "@/lib/calendar-fundraising";
 
@@ -20,6 +20,17 @@ export async function colecteazaEvenimente(
   const deTs = new Date(`${de}T00:00:00+03:00`);
   const panaTs = new Date(`${pana}T23:59:59+02:00`);
   const evenimente: EvenimentCalendar[] = [...evenimenteStatice(de, pana)];
+
+  const deFacut = await ctx.db
+    .select({ id: sarcini.id, titlu: sarcini.titlu, scadenta: sarcini.scadenta, ora: sarcini.ora, firma: companies.nume, firmaStearsa: companies.deletedAt, companyId: sarcini.companyId })
+    .from(sarcini)
+    .leftJoin(companies, eq(companies.id, sarcini.companyId))
+    .where(and(eq(sarcini.orgId, ctx.orgId), eq(sarcini.stare, "deschisa"), between(sarcini.scadenta, de, pana)))
+    .limit(300);
+  for (const s of deFacut) {
+    if (s.firmaStearsa) continue;
+    evenimente.push({ id: `sarcina-${s.id}`, data: s.scadenta, titlu: s.ora ? `${s.ora} ${s.titlu}` : s.titlu, tip: "sarcina", href: s.companyId ? `${base}/companii/${s.companyId}` : `${base}/taskuri`, detaliu: s.firma });
+  }
 
   const [g, campanii, firme, ture, interne] = await Promise.all([
     areModul(ctx.orgPackage, "granturi")

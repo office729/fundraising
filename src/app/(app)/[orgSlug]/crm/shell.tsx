@@ -54,7 +54,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { DomeniuActivitate } from "@/lib/campaign-templates";
@@ -63,6 +63,8 @@ import { AVATAR_DONATOR_ACTIV, paginaCrmAscunsa } from "@/lib/module-ascunse";
 import { DASHBOARD_DICT, type DashboardDict } from "@/lib/i18n/dictionaries/dashboard";
 import type { Locale } from "@/lib/i18n/config";
 import { SHELL_UI_DICT, type ShellUiDict } from "@/lib/i18n/dictionaries/shell-ui";
+import { SARCINI_DICT } from "@/lib/i18n/dictionaries/sarcini-ui";
+import { sarciniDeAnuntat, type RandSarcina } from "./taskuri/actions";
 
 import { LogoutForm } from "../logout-form";
 import { FeedbackInvitatie } from "./feedback/feedback-invitatie";
@@ -75,27 +77,17 @@ import { formatDataRelativa } from "./lib/format";
 import {
   getNotificariVazute,
   getSidebarRestrans,
-  getTaskStatusOverride,
-  getTaskTermenOverride,
-  getTaskuriGlobale,
-  getTaskuriSterse,
   marcheazaNotificariVazute,
   setSidebarRestrans,
   useLocalStoreValue,
 } from "./lib/local-store";
-import { TASKURI, traduMock, type Task } from "./mock";
 import { idScurt } from "@/lib/id-scurt";
 import { UtilizatorProvider } from "./lib/utilizator-context";
-import { useExempleDemo } from "./lib/exemple-demo";
 import { useSalut } from "@/lib/use-salut";
 import { getOrgCustomization } from "@/lib/org-customizations";
 import { combinaPersonalizari, type PersonalizareOrg } from "@/lib/personalizare-org";
 import { PersonalizareProvider, usePersonalizare } from "./lib/personalizare-context";
 
-const EMPTY_TASKURI_GLOBALE: Task[] = [];
-const EMPTY_STATUS_MAP: Record<string, Task["status"]> = {};
-const EMPTY_TERMEN_MAP: Record<string, string> = {};
-const EMPTY_STERSE_MAP: Record<string, boolean> = {};
 const EMPTY_VAZUTE_MAP: Record<string, boolean> = {};
 
 // Intrările din meniu care țin de un modul inclus doar din anumite pachete: cine nu îl are vede un lacăt (pagina explică pachetul).
@@ -744,25 +736,21 @@ function AvatarMenu({ userName, orgSlug, role, ui }: { userName: string; orgSlug
 
 function NotificationsButton({ base, orgSlug, ui, locale }: { base: string; orgSlug: string; ui: ShellUiDict; locale: Locale }) {
   const [open, setOpen] = useState(false);
-  const exemple = useExempleDemo(orgSlug);
-
-  const globale = useLocalStoreValue(getTaskuriGlobale, EMPTY_TASKURI_GLOBALE);
-  const statusOverride = useLocalStoreValue(getTaskStatusOverride, EMPTY_STATUS_MAP);
-  const termenOverride = useLocalStoreValue(getTaskTermenOverride, EMPTY_TERMEN_MAP);
-  const sterse = useLocalStoreValue(getTaskuriSterse, EMPTY_STERSE_MAP);
+  const pathname = usePathname();
   const vazute = useLocalStoreValue(getNotificariVazute, EMPTY_VAZUTE_MAP);
+  const [intarziate, setIntarziate] = useState<RandSarcina[]>([]);
+  const texte = SARCINI_DICT[locale];
 
-  const intarziate = useMemo(() => {
-    // Taskurile demonstrative intră în clopoțel doar când utilizatorul a cerut exemplele; altfel un cont nou ar vedea alerte inventate.
-    const mock = exemple
-      ? TASKURI.filter((t) => !sterse[t.id]).map((t) => ({
-          ...t,
-          status: statusOverride[t.id] ?? t.status,
-          termenLa: termenOverride[t.id] ?? t.termenLa,
-        }))
-      : [];
-    return [...globale, ...mock].filter((t) => t.status === "intarziat");
-  }, [globale, statusOverride, termenOverride, sterse, exemple]);
+  // Sarcinile de azi și cele întârziate (ale mele sau fără responsabil), reîmprospătate la schimbarea paginii.
+  useEffect(() => {
+    let activ = true;
+    sarciniDeAnuntat(orgSlug)
+      .then((r) => activ && setIntarziate(r))
+      .catch(() => {});
+    return () => {
+      activ = false;
+    };
+  }, [orgSlug, pathname]);
   const neVazute = intarziate.filter((t) => !vazute[t.id]);
 
   useEffect(() => {
@@ -809,20 +797,21 @@ function NotificationsButton({ base, orgSlug, ui, locale }: { base: string; orgS
       {open && (
         <div className="fixed top-14 right-2 left-2 z-50 mt-1.5 w-auto rounded-xl sm:absolute sm:top-full sm:right-0 sm:left-auto sm:w-80 border border-[var(--ci-border)] bg-[var(--ci-surface)] p-2 shadow-[var(--ci-shadow-md)]">
           <p className="px-2 py-1.5 text-[12px] font-semibold text-[var(--ci-text)]">
-            {intarziate.length > 0 ? ui.notif.intarziate(intarziate.length) : ui.notif.niciuna}
+            {intarziate.length > 0 ? texte.clopotel.titlu(intarziate.length) : ui.notif.niciuna}
           </p>
           {intarziate.length > 0 ? (
             <div className="max-h-[50dvh] space-y-0.5 overflow-y-auto sm:max-h-72">
               {intarziate.slice(0, 8).map((t) => (
                 <Link prefetch={false}
                   key={t.id}
-                  href={`${base}/${t.legatDe.tip === "companie" ? "companii" : "donatori"}/${t.legatDe.id}`}
+                  href={t.companyId ? `${base}/companii/${t.companyId}` : `${base}/taskuri`}
                   onClick={() => setOpen(false)}
                   className="block rounded-[var(--ci-radius-btn)] px-2 py-1.5 hover:bg-[var(--ci-surface-2)]"
                 >
-                  <p className="truncate text-[12.5px] font-medium text-[var(--ci-text)]">{traduMock(t.titlu, locale)}</p>
+                  <p className="truncate text-[12.5px] font-medium text-[var(--ci-text)]">{t.titlu}</p>
                   <p className="truncate text-[11px] text-[var(--ci-text-muted)]">
-                    {t.legatDe.nume} · {ui.notif.termen} {formatDataRelativa(t.termenLa, locale)}
+                    {t.firma ? `${t.firma} · ` : ""}
+                    {ui.notif.termen} {formatDataRelativa(`${t.scadenta}T12:00:00Z`, locale)}
                   </p>
                 </Link>
               ))}
@@ -830,7 +819,6 @@ function NotificationsButton({ base, orgSlug, ui, locale }: { base: string; orgS
           ) : (
             <p className="px-2 py-2 text-[12px] text-[var(--ci-text-faint)]">{ui.notif.laZi}</p>
           )}
-          <p className="px-2 pb-1 text-[11px] text-[var(--ci-text-faint)]">{ui.notif.exemple}</p>
           <Link prefetch={false}
             href={`${base}/taskuri`}
             onClick={() => setOpen(false)}

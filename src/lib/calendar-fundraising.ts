@@ -1,7 +1,7 @@
 // Calendarul de fundraising: logica pură (date, grilă de lună, momente de campanie și termene fixe). Fără baze de date și fără alias-uri `@/`,
 // ca să poată fi testată direct. Datele sunt șiruri YYYY-MM-DD (calendar, fără fus orar).
 
-export type TipEveniment = "grant" | "raportare" | "campanie" | "followup" | "voluntari" | "obiectiv" | "fiscal" | "moment";
+export type TipEveniment = "grant" | "raportare" | "campanie" | "followup" | "voluntari" | "obiectiv" | "fiscal" | "moment" | "sarcina";
 
 export type EvenimentCalendar = {
   id: string;
@@ -17,6 +17,7 @@ export const ETICHETE_TIP_EVENIMENT: Record<TipEveniment, string> = {
   raportare: "Raportare grant",
   campanie: "Sfârșit de campanie",
   followup: "Follow-up companie",
+  sarcina: "Sarcină",
   voluntari: "Activitate cu voluntari",
   obiectiv: "Termen intern",
   fiscal: "Termen fiscal",
@@ -149,7 +150,7 @@ export function lunaVecina(an: number, luna: number, delta: number): string {
 export const NUME_LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
 
 // Evenimentele grupate pe zi, în ordinea datei; în aceeași zi, termenele (grant, fiscal) înaintea momentelor de campanie.
-const ORDINE_TIP: Record<TipEveniment, number> = { grant: 0, raportare: 1, fiscal: 2, campanie: 3, obiectiv: 4, followup: 5, voluntari: 6, moment: 7 };
+const ORDINE_TIP: Record<TipEveniment, number> = { grant: 0, raportare: 1, fiscal: 2, sarcina: 3, campanie: 4, obiectiv: 5, followup: 6, voluntari: 7, moment: 8 };
 export function grupeazaPeZile(evenimente: EvenimentCalendar[]): Map<string, EvenimentCalendar[]> {
   const harta = new Map<string, EvenimentCalendar[]>();
   for (const e of [...evenimente].sort((a, b) => a.data.localeCompare(b.data) || ORDINE_TIP[a.tip] - ORDINE_TIP[b.tip] || a.titlu.localeCompare(b.titlu))) {

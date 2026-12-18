@@ -130,6 +130,11 @@ function conditiiComune(f: FiltruCompanii, userId: string, esteAdmin: boolean) {
     if (m === "d177") cond.push(eq(companies.d177, true));
     else if (m === "decembrie") cond.push(eq(companies.decembrie, true));
     else if (m === "caz") cond.push(eq(companies.mec20, true));
+    // Marcajele rapide de pe rând (lib/companii-marcaje.ts): inimă = sunat (sau lipsa ei = nesunat), stea = nu vrea contactată, cerc = fără decident.
+    else if (m === "sunat") cond.push(sql`(${companies.extra}->'marcaje'->>'sunat') is not null`);
+    else if (m === "nesunat") cond.push(sql`(${companies.extra}->'marcaje'->>'sunat') is null`);
+    else if (m === "refuz") cond.push(sql`(${companies.extra}->'marcaje'->>'refuz') is not null`);
+    else if (m === "faraDecident") cond.push(sql`(${companies.extra}->'marcaje'->>'faraDecident') is not null`);
   }
   if (f.vezi === "lucrate") {
     cond.push(

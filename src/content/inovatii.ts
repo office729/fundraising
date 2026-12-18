@@ -30,6 +30,36 @@ export type Inovatie = {
 
 export const INOVATII: Inovatie[] = [
   {
+    id: "2026-12-18-taskuri-followup",
+    data: "2026-12-18",
+    titlu: "Task-uri și follow-up programate, legate de firme și de calendar",
+    descriere: "Programezi apeluri, emailuri, întâlniri și follow-up-uri din lista de companii, de pe fișa firmei sau din Task-uri, cu dată, oră, persoană de contact și responsabil. Apar în Calendar, iar cele de azi și întârziate în clopoțel.",
+    categorie: "Companii și sponsorizări",
+    tip: "nou",
+    link: "taskuri",
+    cumFolosesti: "După fiecare apel, apasă iconul cu calendar de pe rândul firmei și programează următorul pas, ca nicio firmă să nu rămână uitată.",
+  },
+  {
+    id: "2026-12-18-filtre-marcaje",
+    data: "2026-12-18",
+    titlu: "Filtre după marcaje în Companii: sunate, nesunate, nu vor contactate, fără decident",
+    descriere: "Lângă celelalte filtre din Companii poți alege firmele sunate sau nesunate, cele care nu vor să fie contactate și cele la care nu ai contactul decidentului. Se combină cu județul, responsabilul și restul filtrelor.",
+    categorie: "Companii și sponsorizări",
+    tip: "imbunatatire",
+    link: "companii",
+    cumFolosesti: "Pentru lista de apeluri de azi, alege „Nesunate” și județul tău; la final, „Fără decident” îți arată ce contacte mai ai de căutat.",
+  },
+  {
+    id: "2026-12-18-anaf-cu-cui",
+    data: "2026-12-18",
+    titlu: "Verifică ANAF și pentru firmele fără CUI: îl scrii lângă buton",
+    descriere: "Pe fișa firmei, la Financiar, poți scrie CUI-ul direct lângă „Verifică ANAF”. Cifra de afaceri, profitul, angajații, anul bilanțului, starea fiscală și adresa se iau de la ANAF și se salvează pe fișă. Dacă denumirea de la ANAF nu seamănă cu numele firmei, ești întrebat înainte.",
+    categorie: "Companii și sponsorizări",
+    tip: "imbunatatire",
+    link: "companii",
+    cumFolosesti: "Înainte de un apel, scrie CUI-ul firmei și verifică: afli profitul și cât poate redirecționa prin D177.",
+  },
+  {
     id: "2026-12-18-marcaje-companii",
     data: "2026-12-18",
     titlu: "Marcaje rapide pe fiecare firmă: am sunat, nu vrea contactată, nu am decidentul",

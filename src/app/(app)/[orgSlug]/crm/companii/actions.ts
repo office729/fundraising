@@ -6,7 +6,7 @@ import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import { parseazaNumarRo } from "@/lib/numere-ro";
 import { type OrgContext, withOrgSession } from "@/lib/auth/guard";
-import { celMaiRecentBilant, curataCui, verificaStareFiscala } from "@/lib/anaf";
+import { celMaiRecentBilant, curataCui, numeAsemanatoare, verificaStareFiscala } from "@/lib/anaf";
 import { gasesteJudet } from "@/lib/judete";
 import { getLimiteleEfective, subCota } from "@/lib/billing/quota";
 import { ETAPE_PATH_KEYS, bifeDinEtapa, etapaCurenta } from "@/lib/etape-companie";
@@ -20,7 +20,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { COMPANII_UI_DICT } from "@/lib/i18n/dictionaries/companii-ui";
 import { adaugaSuprimare } from "@/lib/agent-email/store";
 import { esteMarcajContact } from "@/lib/companii-marcaje";
-import { agentEmailMesaje, agentEmailRaspunsuri, apeluri, companies, companyNotite, companySponsorizari, companyStageLog, contacts, crmKv, prospectareCandidati } from "@/lib/db/schema";
+import { agentEmailMesaje, agentEmailRaspunsuri, apeluri, companies, companyNotite, companySponsorizari, companyStageLog, contacts, crmKv, prospectareCandidati, sarcini } from "@/lib/db/schema";
 
 export type ActionState = { error: string | null };
 
@@ -590,31 +590,51 @@ export const cautaDateAnaf = withOrgSession(async (_ctx, cui: string): Promise<A
 // depus) și scrie direct în ca/profit/nrAngajati/anBilant — aceleași coloane
 // pe care lib/scor-companie.ts le folosește deja la „Mărime & profitabilitate",
 // deci scorul de pe fișă se actualizează singur, fără nicio schimbare acolo.
-// Nu suprascrie un CUI lipsă — echipa trebuie să-l completeze întâi (tab Editare).
+// CUI-ul poate fi scris direct lângă buton (firmele importate din liste nu au unul): se salvează doar dacă ANAF îl recunoaște, iar dacă denumirea de la ANAF
+// nu seamănă cu numele din CRM se cere confirmare. Datele de identificare (adresă, nr. registru, CAEN, anul înființării) se completează doar unde lipsesc.
 export type VerificaAnafState = ActionState & {
   denumire?: string | null;
   activ?: boolean;
   anBilant?: number | null;
+  // Denumirea de la ANAF, când nu seamănă cu numele firmei și trebuie confirmată (nimic nu s-a salvat încă).
+  confirmaNume?: string;
 };
-export const verificaAnaf = withOrgSession(async (ctx, companyId: string): Promise<VerificaAnafState> => {
+export const verificaAnaf = withOrgSession(async (ctx, companyId: string, cuiScris?: string, confirmat?: boolean): Promise<VerificaAnafState> => {
   const m = await mesaje();
-  const [firma] = await ctx.db.select({ cui: companies.cui }).from(companies).where(and(eq(companies.id, companyId), eq(companies.orgId, ctx.orgId))).limit(1);
+  const [firma] = await ctx.db
+    .select({ cui: companies.cui, nume: companies.nume, adresa: companies.adresa, nrRegCom: companies.nrRegCom, caen: companies.caen, anInfiintare: companies.anInfiintare, judet: companies.judet, localitate: companies.localitate })
+    .from(companies)
+    .where(and(eq(companies.id, companyId), eq(companies.orgId, ctx.orgId)))
+    .limit(1);
   if (!firma) return { error: m.firmaNegasita };
-  if (!firma.cui || !firma.cui.trim()) return { error: m.completeazaCuiMai };
+  const scris = typeof cuiScris === "string" ? curataCui(cuiScris) : "";
+  if (typeof cuiScris === "string" && cuiScris.trim() && (scris.length < 2 || scris.length > 10)) return { error: m.anafNiciunRezultat(cuiScris.trim().slice(0, 20)) };
+  const cui = scris || (firma.cui ?? "").trim();
+  if (!cui) return { error: m.completeazaCuiMai };
 
   let stare: Awaited<ReturnType<typeof verificaStareFiscala>>;
   try {
-    stare = await verificaStareFiscala(firma.cui);
+    stare = await verificaStareFiscala(cui);
   } catch {
     return { error: m.anafNuRaspunde };
   }
-  if (!stare) return { error: m.anafNiciunRezultat(firma.cui) };
+  if (!stare) return { error: m.anafNiciunRezultat(cui) };
+  if (scris && confirmat !== true && stare.denumire && !numeAsemanatoare(firma.nume, stare.denumire)) return { error: null, confirmaNume: stare.denumire };
 
-  const bilant = await celMaiRecentBilant(firma.cui).catch(() => null);
+  // Pauză între cele două servicii ANAF (limita lor: o cerere pe secundă).
+  await new Promise((res) => setTimeout(res, 1100));
+  const bilant = await celMaiRecentBilant(cui).catch(() => null);
+  const anInfiintare = Number(stare.dataInregistrare?.slice(0, 4)) || null;
+  const lipsa = <T,>(are: T | null | undefined, vine: T | null | undefined): T | undefined => (are == null || are === "" ? (vine || undefined) : undefined);
 
   await ctx.db
     .update(companies)
     .set({
+      ...(scris ? { cui: scris } : {}),
+      adresa: lipsa(firma.adresa, stare.adresa),
+      nrRegCom: lipsa(firma.nrRegCom, stare.nrRegCom),
+      caen: lipsa(firma.caen, stare.codCaen),
+      anInfiintare: lipsa(firma.anInfiintare, anInfiintare),
       anafActiv: stare.activ,
       anafVerificatLa: new Date(),
       ...(bilant
@@ -708,12 +728,26 @@ export const stergeFirma = withOrgSession(async (ctx, companyId: string): Promis
 // cronologic. Coloana e reală, existentă deja (companies.followupAt) — nu e
 // un tabel/entitate nou creat(ă) pentru acest buton.
 export const getCalendarLucru = withOrgSession(async (ctx) => {
-  return ctx.db
+  const vechi = await ctx.db
     .select({ id: companies.id, nume: companies.nume, followupAt: companies.followupAt, judet: companies.judet })
     .from(companies)
     .where(and(eq(companies.orgId, ctx.orgId), isNotNull(companies.followupAt), sql`${companies.deletedAt} is null`))
     .orderBy(asc(companies.followupAt))
     .limit(200);
+  const dinSarcini = await ctx.db
+    .select({ id: companies.id, nume: companies.nume, judet: companies.judet, data: sql<string>`min(${sarcini.scadenta})::text` })
+    .from(sarcini)
+    .innerJoin(companies, eq(companies.id, sarcini.companyId))
+    .where(and(eq(sarcini.orgId, ctx.orgId), eq(sarcini.stare, "deschisa"), sql`${companies.deletedAt} is null`))
+    .groupBy(companies.id, companies.nume, companies.judet)
+    .limit(200);
+  // O singură intrare pe firmă: data cea mai apropiată.
+  const peFirma = new Map<string, (typeof vechi)[number]>();
+  for (const r of [...vechi, ...dinSarcini.map((s) => ({ id: s.id, nume: s.nume, judet: s.judet, followupAt: new Date(`${s.data}T09:00:00Z`) }))]) {
+    const are = peFirma.get(r.id);
+    if (!are || (r.followupAt && are.followupAt && r.followupAt < are.followupAt)) peFirma.set(r.id, r);
+  }
+  return [...peFirma.values()].sort((a, b) => (a.followupAt?.getTime() ?? 0) - (b.followupAt?.getTime() ?? 0)).slice(0, 200);
 });
 
 export type ImportCsvState = ActionState & { importate?: number; ignorate?: number; duplicate?: number; pesteCota?: number };

@@ -19,6 +19,7 @@ import { COMPANII_DICT } from "@/lib/i18n/dictionaries/companii";
 import { COMPANII_UI_DICT, intlLocale } from "@/lib/i18n/dictionaries/companii-ui";
 import { D177Badge } from "./d177-badge";
 import { MarcajeContact } from "./marcaje-contact";
+import { ProgrameazaButton } from "../taskuri/programeaza";
 import { AddCompanyButton, CalendarLucruButton, ImportCsvButton, TopButton } from "./header-actions";
 import { FereastraFiscala } from "./fereastra-fiscala";
 import { FilterBar } from "./filter-bar";
@@ -145,6 +146,7 @@ async function CompaniiContent({
                 <div className="flex min-w-0 items-center gap-2.5">
                 <span className="ci-tabular w-9 shrink-0 text-right text-[12px] text-[var(--ci-text-faint)]">{((filtru.pagina - 1) * lista.pageSize + i + 1).toLocaleString(nf)}</span>
                 <MarcajeContact key={`${c.id}-${c.sunat}${c.refuz}${c.faraDecident}`} companyId={c.id} initial={{ sunat: c.sunat, refuz: c.refuz, faraDecident: c.faraDecident }} />
+                <ProgrameazaButton varianta="iconita" firma={{ id: c.id, nume: c.nume }} />
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <Link
