@@ -5,6 +5,11 @@ import type { Inovatie } from "./inovatii";
 export type InovatieEn = { titlu: string; descriere: string; categorie: string; cumFolosesti?: string };
 
 export const INOVATII_EN: Record<string, InovatieEn> = {
+  "2026-12-18-filtre-se-scot": {
+    titlu: "Companies: filters can be removed and you can get back to page 1",
+    descriere: "When you removed the last filter or pressed “Back” towards the first page, the list jumped back to how it was. Now the filter is removed and you reach page 1.",
+    categorie: "Companies and sponsorships",
+  },
   "2026-12-18-taskuri-followup": {
     titlu: "Scheduled tasks and follow-ups, linked to companies and the calendar",
     descriere: "Schedule calls, emails, meetings and follow-ups from the companies list, a company profile or Tasks, with date, time, contact person and owner. They show in the Calendar, and those due today or overdue in the bell.",

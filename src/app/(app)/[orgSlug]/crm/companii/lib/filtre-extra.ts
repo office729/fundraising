@@ -66,6 +66,13 @@ export function filtreActive(f: FiltruActivabil): FiltruActiv[] {
   return l;
 }
 
+// Adresa listei după o schimbare făcută de utilizator. Fără niciun parametru, pagina ar înțelege „intrare din meniu” și ar readuce lista memorată (cu filtrul
+// abia scos sau cu pagina 2): de aceea lista goală se cere explicit, cu „r=1” („pornește de la zero”).
+export function adresaLista(pathname: string, sp: URLSearchParams): string {
+  const qs = sp.toString();
+  return `${pathname}?${qs || "r=1"}`;
+}
+
 // ===== Ultima listă a fiecărui coleg =====
 // Doar parametrii cunoscuți ai listei se păstrează (nimic altceva nu ajunge într-un redirect) și `r=1` („pornește de la zero”) nu se memorează.
 const PARAMETRI_LISTA = new Set([

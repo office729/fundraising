@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { useLocale } from "../lib/locale-context";
+import { adresaLista } from "./lib/filtre-extra";
 import { COMPANII_DICT } from "@/lib/i18n/dictionaries/companii";
 import { COMPANII_FILTRE_DICT } from "@/lib/i18n/dictionaries/companii-filtre-ui";
 
@@ -22,14 +23,15 @@ export function PaginaNav({ pagina, pageCount, total, pageSize }: { pagina: numb
     else sp.set("contact", "cu");
     sp.delete("pagina");
     sp.delete("r");
-    router.push(`${pathname}?${sp.toString()}`);
+    router.push(adresaLista(pathname, sp));
   }
 
   function mergiLa(p: number) {
     const sp = new URLSearchParams(searchParams.toString());
+    sp.delete("r");
     if (p <= 1) sp.delete("pagina");
     else sp.set("pagina", String(p));
-    router.push(`${pathname}?${sp.toString()}`);
+    router.push(adresaLista(pathname, sp));
   }
 
   const from = total === 0 ? 0 : (pagina - 1) * pageSize + 1;

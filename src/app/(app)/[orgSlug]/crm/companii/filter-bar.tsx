@@ -13,7 +13,7 @@ import { CHEI_FUNCTII, FUNCTIE_NESPECIFICATA } from "@/lib/functii-contact";
 import { BENZI, type Banda } from "@/lib/prioritizare-firme";
 import { recalculeazaCaiCaldeAction } from "./cai-calde-actions";
 import { salveazaUltimaLista } from "./lista-actions";
-import { curataQsLista, filtreActive, parametriSponsor, type FiltruActiv, type NumereFiltre } from "./lib/filtre-extra";
+import { adresaLista, curataQsLista, filtreActive, parametriSponsor, type FiltruActiv, type NumereFiltre } from "./lib/filtre-extra";
 import { JUDETE, numarFiltreActive, parseFiltru, type PerioadaTip } from "./lib/filters";
 
 const PERIOADA_KEYS = ["toate", "q1", "q2", "q3", "q4", "an", "luna", "saptamana"] as const satisfies readonly PerioadaTip[];
@@ -116,7 +116,7 @@ export function FilterBar({
     }
     sp.delete("pagina"); // orice schimbare de filtru reîncepe de la pagina 1
     sp.delete("r");
-    router.push(`${pathname}?${sp.toString()}`);
+    router.push(adresaLista(pathname, sp));
   }
 
   function setaPerioada(tip: PerioadaTip) {

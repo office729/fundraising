@@ -30,6 +30,15 @@ export type Inovatie = {
 
 export const INOVATII: Inovatie[] = [
   {
+    id: "2026-12-18-filtre-se-scot",
+    data: "2026-12-18",
+    titlu: "Companii: filtrele se pot scoate și te poți întoarce la pagina 1",
+    descriere: "Când scoteai ultimul filtru sau apăsai „Înapoi” spre prima pagină, lista revenea la cum era. Acum filtrul se scoate și ajungi la pagina 1.",
+    categorie: "Companii și sponsorizări",
+    tip: "reparat",
+    link: "companii",
+  },
+  {
     id: "2026-12-18-taskuri-followup",
     data: "2026-12-18",
     titlu: "Task-uri și follow-up programate, legate de firme și de calendar",
