@@ -262,6 +262,12 @@ export function FilterBar({
           {df.caz}
           {f.marcaje.includes("caz") && <span aria-hidden>✕</span>}
         </button>
+        {/* „Cu contact” la vedere, pe același parametru ca selectorul „Contact”: firme cu cel puțin o persoană de contact cu telefon sau email. */}
+        <button type="button" onClick={() => push({ contact: f.contact === "cu" ? null : "cu" })} aria-pressed={f.contact === "cu"} title={f.contact === "cu" ? df.scoateFiltrul : df.doarCuContacteTitle} className={buton(f.contact === "cu")}>
+          <span aria-hidden>👤</span>
+          {df.cuContact}
+          {f.contact === "cu" && <span aria-hidden>✕</span>}
+        </button>
         {(
           [
             { m: "sunat", Icon: Heart, culoare: "var(--ci-red)", eticheta: df.sunate, hint: df.sunateHint, plin: true },

@@ -100,7 +100,7 @@ export function CompanyTabs({
         if (active === "financiar")
           return (
             <>
-              <VerificaAnafButton companyId={c.id} cui={c.cui} anafActiv={c.anafActiv} anafVerificatLa={c.anafVerificatLa} />
+              <VerificaAnafButton companyId={c.id} cui={c.cui} anafActiv={c.anafActiv} anafVerificatLa={c.anafVerificatLa} anBilant={c.anBilant} />
               <Card>
               <InfoRow label={dict.info.ca} value={c.ca != null ? `${c.ca.toLocaleString(nf)} RON` : null} />
               <InfoRow label={dict.info.profit} value={c.profit != null ? `${c.profit.toLocaleString(nf)} RON` : null} />

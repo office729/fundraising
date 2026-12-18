@@ -598,6 +598,8 @@ export type VerificaAnafState = ActionState & {
   anBilant?: number | null;
   // Denumirea de la ANAF, când nu seamănă cu numele firmei și trebuie confirmată (nimic nu s-a salvat încă).
   confirmaNume?: string;
+  // Starea fiscală s-a salvat, dar serviciul de bilanț ANAF nu a răspuns: merită reîncercat.
+  bilantIndisponibil?: boolean;
 };
 export const verificaAnaf = withOrgSession(async (ctx, companyId: string, cuiScris?: string, confirmat?: boolean): Promise<VerificaAnafState> => {
   const m = await mesaje();
@@ -623,7 +625,11 @@ export const verificaAnaf = withOrgSession(async (ctx, companyId: string, cuiScr
 
   // Pauză între cele două servicii ANAF (limita lor: o cerere pe secundă).
   await new Promise((res) => setTimeout(res, 1100));
-  const bilant = await celMaiRecentBilant(cui).catch(() => null);
+  let bilantIndisponibil = false;
+  const bilant = await celMaiRecentBilant(cui).catch(() => {
+    bilantIndisponibil = true;
+    return null;
+  });
   const anInfiintare = Number(stare.dataInregistrare?.slice(0, 4)) || null;
   const lipsa = <T,>(are: T | null | undefined, vine: T | null | undefined): T | undefined => (are == null || are === "" ? (vine || undefined) : undefined);
 
@@ -651,7 +657,7 @@ export const verificaAnaf = withOrgSession(async (ctx, companyId: string, cuiScr
     })
     .where(and(eq(companies.id, companyId), eq(companies.orgId, ctx.orgId)));
 
-  return { error: null, denumire: stare.denumire, activ: stare.activ, anBilant: bilant?.an ?? null };
+  return { error: null, denumire: stare.denumire, activ: stare.activ, anBilant: bilant?.an ?? null, bilantIndisponibil };
 });
 
 export type EditeazaFirmaState = ActionState;

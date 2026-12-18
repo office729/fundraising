@@ -130,7 +130,8 @@ function citesteIndicator(indicatori: { val_den_indicator: string; val_indicator
 
 async function bilantAnPeAn(cui: string, an: number): Promise<AnafBilant | null> {
   const r = await fetch(`${BILANT_URL}?an=${an}&cui=${encodeURIComponent(cui)}`, { signal: AbortSignal.timeout(8000) });
-  if (!r.ok) return null;
+  // Serviciu picat sau cerere refuzată: eroare (apelantul spune „nu a răspuns”), nu „firma nu are bilanț”.
+  if (!r.ok) throw new Error(`ANAF bilanț: HTTP ${r.status}`);
   const j = await r.json();
   const indicatori: { val_den_indicator: string; val_indicator: number }[] = Array.isArray(j?.i) ? j.i : [];
   if (indicatori.length === 0) return null;

@@ -5,6 +5,11 @@ import type { Inovatie } from "./inovatii";
 export type InovatieEn = { titlu: string; descriere: string; categorie: string; cumFolosesti?: string };
 
 export const INOVATII_EN: Record<string, InovatieEn> = {
+  "2026-12-18-cu-contact-si-anaf": {
+    titlu: "Companies: a visible “With contact” filter and clearer messages at Check ANAF",
+    descriere: "The “With contact” button shows only the companies where you have a person with a phone or email. Check ANAF now says clearly when a company has no balance sheet (for example a sole trader or an individual practice) and when the ANAF service did not respond.",
+    categorie: "Companies and sponsorships",
+  },
   "2026-12-18-filtre-se-scot": {
     titlu: "Companies: filters can be removed and you can get back to page 1",
     descriere: "When you removed the last filter or pressed “Back” towards the first page, the list jumped back to how it was. Now the filter is removed and you reach page 1.",

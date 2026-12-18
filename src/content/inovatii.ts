@@ -30,6 +30,15 @@ export type Inovatie = {
 
 export const INOVATII: Inovatie[] = [
   {
+    id: "2026-12-18-cu-contact-si-anaf",
+    data: "2026-12-18",
+    titlu: "Companii: filtru „Cu contact” la vedere și mesaje mai clare la Verifică ANAF",
+    descriere: "Butonul „Cu contact” arată doar firmele la care ai o persoană cu telefon sau email. La Verifică ANAF scrie acum clar când firma nu are bilanț (de exemplu un PFA sau un cabinet) și când serviciul ANAF nu a răspuns.",
+    categorie: "Companii și sponsorizări",
+    tip: "imbunatatire",
+    link: "companii",
+  },
+  {
     id: "2026-12-18-filtre-se-scot",
     data: "2026-12-18",
     titlu: "Companii: filtrele se pot scoate și te poți întoarce la pagina 1",

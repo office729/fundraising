@@ -19,11 +19,13 @@ export function VerificaAnafButton({
   cui,
   anafActiv,
   anafVerificatLa,
+  anBilant,
 }: {
   companyId: string;
   cui: string | null;
   anafActiv: boolean | null;
   anafVerificatLa: string | null;
+  anBilant: number | null;
 }) {
   const { orgSlug } = useParams<{ orgSlug: string }>();
   const ui = COMPANII_UI_DICT[useLocale()].financiar;
@@ -32,19 +34,21 @@ export function VerificaAnafButton({
   const [eroare, setEroare] = useState("");
   const [cuiScris, setCuiScris] = useState("");
   const [deConfirmat, setDeConfirmat] = useState("");
-  const [faraBilant, setFaraBilant] = useState(false);
+  const [indisponibil, setIndisponibil] = useState(false);
+  // „Fără bilanț” se vede și după reîncărcare: firmă verificată, dar fără niciun an de bilanț.
+  const faraBilant = !indisponibil && Boolean(anafVerificatLa) && anBilant == null;
 
   async function verifica(confirmat = false) {
     setSeVerifica(true);
     setEroare("");
     setDeConfirmat("");
-    setFaraBilant(false);
+    setIndisponibil(false);
     try {
       const r = await verificaAnaf(orgSlug, companyId, cui ? undefined : cuiScris, confirmat);
       if (r.error) setEroare(r.error);
       else if (r.confirmaNume) setDeConfirmat(r.confirmaNume);
       else {
-        setFaraBilant(r.anBilant == null);
+        setIndisponibil(r.bilantIndisponibil === true);
         router.refresh();
       }
     } finally {
@@ -84,7 +88,8 @@ export function VerificaAnafButton({
           </button>
         </span>
       )}
-      {faraBilant && <span className="text-[12px] text-[var(--ci-text-muted)]">{ui.faraBilant}</span>}
+      {faraBilant && <span className="basis-full text-[12px] text-[var(--ci-text-muted)]">{ui.faraBilant}</span>}
+      {indisponibil && <span className="basis-full text-[12px] text-[var(--ci-amber)]">{ui.bilantIndisponibil}</span>}
       {anafVerificatLa && (
         <span className="flex items-center gap-1.5 text-[12px] text-[var(--ci-text-muted)]">
           {anafActiv ? (
